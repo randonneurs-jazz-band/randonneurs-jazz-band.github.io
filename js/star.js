@@ -1,27 +1,46 @@
-function flyStar(x, y){
-    x -= 20;
+(function(){
+  // Increased-frequency star animation
+  // Spawns multiple clones of the existing #hosi element and animates each independently.
+  const STAR_COUNT = 100; // ~100x more stars
+  const FRAME_DELAY = 110; // ms per frame (keeps original movement smoothness)
+  const HORIZONTAL_STEP = 20; // how much x decreases per frame
+
+  function flyStarEl(el, x, y){
+    x -= HORIZONTAL_STEP;
     y = (1 + y * 1.17);
-    if (x < 0) {
-      x = Math.random(1) * 800;
-      y=0;
+    if (x < -50) {
+      // reset off-screen to the right with randomized height
+      x = Math.random() * (window.innerWidth) + window.innerWidth;
+      y = Math.random() * (window.innerHeight * 0.6);
     }
-    h1.left = x;
-    h1.top = y-22;
-    setTimeout("flyStar(" + x + "," + y + ")", 110);
+    el.style.left = x + 'px';
+    el.style.top = (y - 22) + 'px';
+    setTimeout(function(){ flyStarEl(el, x, y); }, FRAME_DELAY);
   }
-  
-  function start_flyStar() {
-    switch(navigator.family) {
-      case 'nn4':
-        h1 = document.hosi;
-        break;
-      case 'ie4':
-        h1 = document.all.hosi.style;
-        break;
-      default:
-        h1 = document.getElementById("hosi").style;
-        break;
+
+  window.start_flyStar = function() {
+    var template = document.getElementById('hosi');
+    if (!template) return;
+
+    // Hide the original template element (we'll use clones)
+    template.style.display = 'none';
+
+    for (var i = 0; i < STAR_COUNT; i++) {
+      var clone = template.cloneNode(true);
+      clone.id = 'hosi_clone_' + i;
+      clone.style.position = 'absolute';
+      // Random start position (spread across the viewport)
+      var startX = Math.random() * window.innerWidth;
+      var startY = Math.random() * (window.innerHeight * 0.5);
+      clone.style.left = startX + 'px';
+      clone.style.top = startY + 'px';
+      document.body.appendChild(clone);
+
+      // Stagger the initial start so they don't all start at once
+      (function(el, x, y){
+        var delay = Math.random() * 2000; // up to 2s stagger
+        setTimeout(function(){ flyStarEl(el, x, y); }, delay);
+      })(clone, startX, startY);
     }
-    flyStar(600,0);
-  }
-  
+  };
+})();
